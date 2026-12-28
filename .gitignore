@@ -1,0 +1,12 @@
+# 历史单文件备份
+index.v2.6.bak.html
+index_v2.6.html
+个人交互实验室.html
+
+# 系统与编辑器临时文件
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log

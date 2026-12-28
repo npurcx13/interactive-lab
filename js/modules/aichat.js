@@ -509,7 +509,7 @@ const AiChatLab = (() => {
 
       if (isUser && editingMsgIdx === idx) {
         const editBox = document.createElement('div');
-        editBox.className = 'w-full max-w-[90%] sm:max-w-[78%] p-3 rounded-2xl bg-white dark:bg-slate-900 border-2 border-indigo-400 dark:border-indigo-500 shadow-md space-y-2';
+        editBox.className = 'ai-edit-box w-full max-w-[90%] sm:max-w-[78%] p-3 rounded-2xl bg-white dark:bg-slate-900 border-2 border-indigo-400 dark:border-indigo-500 shadow-md space-y-2';
         if (Array.isArray(msg.images) && msg.images.length) {
           const imgRow = document.createElement('div');
           imgRow.className = 'flex flex-wrap gap-1.5';
@@ -546,7 +546,7 @@ const AiChatLab = (() => {
 
       const bubble = document.createElement('div');
       if (isUser) {
-        bubble.className = 'max-w-[85%] sm:max-w-[75%] px-4 py-2.5 rounded-2xl rounded-tr-md bg-gradient-to-r from-indigo-500 to-sky-500 text-white text-sm leading-relaxed shadow-sm space-y-2';
+        bubble.className = 'ai-bubble-user max-w-[85%] sm:max-w-[75%] px-4 py-2.5 rounded-2xl rounded-tr-md bg-gradient-to-r from-indigo-500 to-sky-500 text-white text-sm leading-relaxed shadow-sm space-y-2';
         if (Array.isArray(msg.images) && msg.images.length) {
           const grid = document.createElement('div');
           grid.className = 'flex flex-wrap gap-2';
@@ -572,11 +572,11 @@ const AiChatLab = (() => {
           bubble.appendChild(txtEl);
         }
       } else if (msg.error) {
-        bubble.className = 'max-w-[92%] sm:max-w-[82%] px-4 py-3 rounded-2xl rounded-tl-md bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-200 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap';
+        bubble.className = 'ai-bubble-model max-w-[92%] sm:max-w-[82%] px-4 py-3 rounded-2xl rounded-tl-md bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-200 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap';
         bubble.textContent = msg.text;
       } else {
         const streamingNow = isGenerating && idx === session.messages.length - 1;
-        bubble.className = `max-w-[92%] sm:max-w-[82%] px-4 py-3 rounded-2xl rounded-tl-md bg-slate-100/90 dark:bg-slate-800/85 border border-slate-200/70 dark:border-slate-700/60 text-slate-800 dark:text-slate-100 ai-md ${streamingNow ? 'ai-cursor' : ''}`;
+        bubble.className = `ai-bubble-model max-w-[92%] sm:max-w-[82%] px-4 py-3 rounded-2xl rounded-tl-md bg-slate-100/90 dark:bg-slate-800/85 border border-slate-200/70 dark:border-slate-700/60 text-slate-800 dark:text-slate-100 ai-md ${streamingNow ? 'ai-cursor' : ''}`;
         bubble.innerHTML = msg.text ? renderMarkdown(msg.text) : '<span class="text-xs text-slate-400">正在思考...</span>';
       }
       wrap.appendChild(bubble);
@@ -584,7 +584,7 @@ const AiChatLab = (() => {
       // 消息操作栏（非流式生成时显示）
       if (!isGenerating) {
         const bar = document.createElement('div');
-        bar.className = 'flex items-center gap-2 px-1 opacity-75 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity';
+        bar.className = 'ai-msg-actions flex items-center gap-2 px-1 opacity-75 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity';
         if (isUser) {
           bar.innerHTML = `<button type="button" onclick="AiChatLab.startEditMessage(${idx})" class="text-[11px] font-medium text-slate-400 hover:text-indigo-500 transition">编辑重发</button>`;
         } else {
@@ -908,8 +908,7 @@ const AiChatLab = (() => {
     createSessionObject(true);
     renderSessionList();
     renderMessages();
-    const panel = document.getElementById('ai-history-panel');
-    if (panel && window.innerWidth < 768) panel.classList.add('hidden');
+    closeHistoryDrawer();
   }
 
   function switchSession(id) {
@@ -917,8 +916,7 @@ const AiChatLab = (() => {
     activeSessionId = id;
     renderSessionList();
     renderMessages();
-    const panel = document.getElementById('ai-history-panel');
-    if (panel && window.innerWidth < 768) panel.classList.add('hidden');
+    closeHistoryDrawer();
   }
 
   function deleteSession(id) {
@@ -972,10 +970,49 @@ const AiChatLab = (() => {
     showToast('已导出 Markdown 文件！', 'success');
   }
 
+  function openHistoryDrawer() {
+    const panel = document.getElementById('ai-history-panel');
+    const backdrop = document.getElementById('ai-history-backdrop');
+    if (!panel) return;
+    closeMoreMenu();
+    panel.classList.add('ai-drawer-open');
+    if (backdrop) backdrop.classList.add('ai-drawer-open');
+  }
+
+  function closeHistoryDrawer() {
+    const panel = document.getElementById('ai-history-panel');
+    const backdrop = document.getElementById('ai-history-backdrop');
+    if (panel) panel.classList.remove('ai-drawer-open');
+    if (backdrop) backdrop.classList.remove('ai-drawer-open');
+  }
+
   function toggleHistoryDrawer() {
     const panel = document.getElementById('ai-history-panel');
     if (!panel) return;
-    panel.classList.toggle('hidden');
+    if (panel.classList.contains('ai-drawer-open')) closeHistoryDrawer();
+    else openHistoryDrawer();
+  }
+
+  function closeMoreMenu() {
+    const menu = document.getElementById('ai-more-menu');
+    const btn = document.getElementById('ai-more-btn');
+    if (menu) menu.classList.add('hidden');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleMoreMenu(e) {
+    if (e) e.stopPropagation();
+    const menu = document.getElementById('ai-more-menu');
+    const btn = document.getElementById('ai-more-btn');
+    if (!menu) return;
+    const willOpen = menu.classList.contains('hidden');
+    if (willOpen) {
+      closeHistoryDrawer();
+      menu.classList.remove('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+    } else {
+      closeMoreMenu();
+    }
   }
 
   /* ---------- Key 管理与设置弹窗 ---------- */
@@ -1306,8 +1343,11 @@ const AiChatLab = (() => {
         if (imgFiles.length) addImageFiles(imgFiles);
       });
       userInput.addEventListener('input', () => {
+        const maxH = window.innerWidth <= 768 ? 120 : 144;
         userInput.style.height = 'auto';
-        userInput.style.height = Math.min(144, userInput.scrollHeight) + 'px';
+        const nextH = Math.min(maxH, userInput.scrollHeight);
+        userInput.style.height = nextH + 'px';
+        userInput.style.overflowY = userInput.scrollHeight > maxH ? 'auto' : 'hidden';
       });
       userInput.addEventListener('keydown', e => {
         if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
@@ -1316,19 +1356,60 @@ const AiChatLab = (() => {
         }
       });
     }
+    syncInputPlaceholder();
+
+    document.addEventListener('click', e => {
+      const menu = document.getElementById('ai-more-menu');
+      const btn = document.getElementById('ai-more-btn');
+      if (!menu || menu.classList.contains('hidden')) return;
+      if (!menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+        closeMoreMenu();
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeMoreMenu();
+        closeHistoryDrawer();
+      }
+    });
+  }
+
+  function syncInputPlaceholder() {
+    const userInput = document.getElementById('ai-user-input');
+    if (!userInput) return;
+    userInput.placeholder = window.innerWidth <= 768
+      ? '输入消息...'
+      : '输入消息或 Ctrl+V 粘贴图片...（Enter 发送，Shift+Enter 换行）';
   }
 
   function onShow() {
+    syncInputPlaceholder();
     updateHeaderStatus();
     renderSessionList();
     renderMessages();
   }
 
+  function cleanup() {
+    closeHistoryDrawer();
+    closeMoreMenu();
+  }
+
+  function resize() {
+    syncInputPlaceholder();
+    if (window.innerWidth > 768) {
+      closeHistoryDrawer();
+      closeMoreMenu();
+    }
+  }
+
   return {
-    init, onShow, sendMessage, stopGeneration,
+    init, onShow, cleanup, resize, sendMessage, stopGeneration,
     startEditMessage, cancelEditMessage, commitEditMessage, regenerateReply, copyMessageText,
     newSession, switchSession, deleteSession, clearCurrentSession, exportMarkdown,
-    toggleHistoryDrawer, openSettings, closeSettings, switchSettingsTab,
+    toggleHistoryDrawer, openHistoryDrawer, closeHistoryDrawer,
+    toggleMoreMenu, closeMoreMenu,
+    openSettings, closeSettings, switchSettingsTab,
     startAddKey, resetKeyForm, fillBaseUrlPreset, saveKeyFromForm,
     toggleKeyVisibility, applySystemPreset, saveParamsFromModal,
     copyCodeBlock

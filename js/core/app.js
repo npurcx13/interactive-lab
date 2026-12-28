@@ -68,6 +68,7 @@
     const validViews = ['home', 'taylor', 'sorting', 'fourier', 'linear', 'pathfinding', 'chaos', 'probability', 'music', 'stardust', 'oled', 'pwm', 'resistor', 'bitwise', 'protocol', 'pinout', 'rcfilter', 'aichat'];
     if (!validViews.includes(viewName)) viewName = 'home';
     AppState.currentView = viewName;
+    document.body.dataset.view = viewName;
     if (!skipHash) {
       const nextHash = `#${viewName}`;
       if (location.hash !== nextHash) history.replaceState(null, '', nextHash);

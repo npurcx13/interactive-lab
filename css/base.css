@@ -88,3 +88,34 @@ input[type="range"].lab-slider::-moz-range-thumb {
 /* 隐藏滚动条但保留滚动 */
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* 移动端竖屏全局框架：进入 AI 对话时切换为全屏原生聊天布局 */
+@media (max-width: 768px) {
+  body[data-view="aichat"] {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  body[data-view="aichat"] .lab-mobile-header {
+    display: none !important;
+  }
+  body[data-view="aichat"] .lab-shell {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  body[data-view="aichat"] .lab-main {
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    padding: 0;
+    overflow: hidden;
+  }
+  body[data-view="aichat"] #sidebar {
+    height: 100vh;
+    height: 100dvh;
+    padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+}

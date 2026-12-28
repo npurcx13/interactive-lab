@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="antialiased">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>我的个人交互实验室 (Interactive Lab)</title>
 
   <!-- Google Fonts: Inter, JetBrains Mono & Noto Sans SC -->
@@ -57,8 +57,8 @@
   </div>
 
   <!-- AI 灵感对话：Key 管理与对话设置弹窗 (BYOK) -->
-  <div id="ai-settings-modal" class="fixed inset-0 z-[120] hidden items-center justify-center p-4 bg-slate-950/55 backdrop-blur-xs">
-    <div class="w-full max-w-xl max-h-[90vh] flex flex-col rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xl overflow-hidden">
+  <div id="ai-settings-modal" class="ai-modal-overlay fixed inset-0 z-[120] hidden items-center justify-center p-4 bg-slate-950/55 backdrop-blur-xs">
+    <div class="ai-modal-panel w-full max-w-xl max-h-[90vh] flex flex-col rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xl overflow-hidden">
       <!-- 弹窗顶部 -->
       <div class="flex items-center justify-between px-5 sm:px-6 pt-5 pb-3 border-b border-slate-200/70 dark:border-slate-800 shrink-0">
         <div>
@@ -79,7 +79,7 @@
       </div>
 
       <!-- 滚动内容区 -->
-      <div class="flex-1 overflow-y-auto px-5 sm:px-6 py-4 space-y-4">
+      <div class="ai-modal-body flex-1 overflow-y-auto px-5 sm:px-6 py-4 space-y-4">
         <!-- Tab 1：Key 管理 -->
         <div id="ai-tab-keys" class="space-y-4">
           <div class="p-3 rounded-2xl bg-emerald-50/90 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-500/25 text-xs text-emerald-800 dark:text-emerald-200 leading-relaxed">
@@ -181,7 +181,7 @@
   </div>
 
   <!-- 移动端顶部导航栏 -->
-  <header class="lg:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200/75 dark:border-slate-800/80">
+  <header class="lab-mobile-header lg:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200/75 dark:border-slate-800/80">
     <div class="flex items-center gap-2.5">
       <button onclick="toggleMobileSidebar(true)" aria-label="打开菜单" class="btn-press p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
@@ -201,7 +201,7 @@
   <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 z-40 bg-slate-950/45 backdrop-blur-xs hidden lg:hidden transition-opacity"></div>
 
   <!-- 主体双栏容器 -->
-  <div class="flex min-h-screen">
+  <div class="lab-shell flex min-h-screen">
     <!-- 左侧固定导航栏 -->
     <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-68 lg:w-72 shrink-0 -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out bg-white/88 dark:bg-slate-900/88 backdrop-blur-2xl border-r border-slate-200/75 dark:border-slate-800/80 flex flex-col justify-between p-4">
       <div class="flex flex-col min-h-0">
@@ -383,7 +383,7 @@
     </aside>
 
     <!-- 右侧主内容展区 -->
-    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1440px] mx-auto w-full">
+    <main class="lab-main flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1440px] mx-auto w-full">
 
       <!-- =======================================================
            视图 0：实验室首页 (Home Bento Dashboard)
@@ -1482,27 +1482,36 @@
            视图 10：AI 灵感对话（Gemini BYOK 流式对话）(AiChatLab)
            ======================================================= -->
       <section id="view-aichat" class="view-section hidden">
-        <div class="flex flex-col h-[calc(100dvh-5.8rem)] lg:h-[calc(100vh-4rem)] gap-3">
+        <div class="ai-chat-shell flex flex-col h-[calc(100dvh-5.8rem)] lg:h-[calc(100vh-4rem)] gap-3">
           <!-- 顶部操作栏 -->
-          <div class="flex flex-wrap items-center justify-between gap-2.5 shrink-0">
-            <div class="flex flex-wrap items-center gap-2.5 min-w-0">
-              <div class="min-w-0">
+          <div class="ai-topbar flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+            <!-- 移动端左侧：实验室导航与历史会话呼出按钮 -->
+            <div class="ai-mobile-left">
+              <button type="button" onclick="toggleMobileSidebar(true)" aria-label="打开实验室菜单" title="实验室菜单" class="ai-icon-btn btn-press">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+              </button>
+              <button type="button" onclick="AiChatLab.toggleHistoryDrawer()" aria-label="历史会话" title="历史会话" class="ai-icon-btn btn-press">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l3.5 2m5.5-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </button>
+            </div>
+
+            <div class="ai-title-model-group flex flex-wrap items-center gap-2.5 min-w-0">
+              <div class="ai-title-wrap min-w-0">
                 <div class="flex items-center gap-1.5 text-xs font-semibold text-indigo-500 dark:text-indigo-400 mb-0.5">
                   <span>展区四</span><span>/</span><span id="ai-active-model-badge" class="font-mono truncate">未选择模型</span>
                 </div>
                 <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white truncate">AI 灵感对话</h2>
               </div>
               <!-- 对话内实时切换模型下拉框（按 Key 名称分组） -->
-              <div class="flex items-center gap-1.5">
+              <div class="ai-model-wrap flex items-center gap-1.5">
                 <select id="ai-chat-model-select" aria-label="切换对话模型" class="max-w-[230px] sm:max-w-[280px] px-3 py-1.5 rounded-xl text-xs font-mono bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/40"></select>
               </div>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+
+            <!-- 桌面端操作按钮组 -->
+            <div class="ai-desktop-actions flex flex-wrap items-center gap-1.5 sm:gap-2">
               <button type="button" onclick="AiChatLab.newSession()" class="btn-press px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-indigo-500 to-sky-500 hover:from-indigo-600 hover:to-sky-600 shadow-xs">
                 + 新建对话
-              </button>
-              <button type="button" onclick="AiChatLab.toggleHistoryDrawer()" class="btn-press md:hidden px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
-                会话
               </button>
               <button type="button" onclick="AiChatLab.exportMarkdown()" class="btn-press px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
                 导出 .md
@@ -1517,21 +1526,63 @@
                 设置
               </button>
             </div>
+
+            <!-- 移动端右侧：新建 + 更多菜单 -->
+            <div class="ai-mobile-actions">
+              <button type="button" onclick="AiChatLab.newSession()" aria-label="新建对话" title="新建对话" class="ai-icon-btn ai-icon-btn-primary btn-press">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+              </button>
+              <div class="relative">
+                <button type="button" id="ai-more-btn" onclick="AiChatLab.toggleMoreMenu(event)" aria-label="更多操作" aria-expanded="false" title="更多操作" class="ai-icon-btn btn-press">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z"/></svg>
+                </button>
+                <div id="ai-more-menu" class="ai-more-menu hidden" role="menu">
+                  <button type="button" role="menuitem" onclick="AiChatLab.openSettings('keys'); AiChatLab.closeMoreMenu();" class="ai-more-item">
+                    <span>Key 管理</span>
+                  </button>
+                  <button type="button" role="menuitem" onclick="AiChatLab.openSettings('params'); AiChatLab.closeMoreMenu();" class="ai-more-item">
+                    <span>对话设置</span>
+                  </button>
+                  <div class="ai-more-divider"></div>
+                  <button type="button" role="menuitem" onclick="AiChatLab.exportMarkdown(); AiChatLab.closeMoreMenu();" class="ai-more-item">
+                    <span>导出 Markdown (.md)</span>
+                  </button>
+                  <button type="button" role="menuitem" onclick="AiChatLab.clearCurrentSession(); AiChatLab.closeMoreMenu();" class="ai-more-item ai-more-danger">
+                    <span>清空当前对话</span>
+                  </button>
+                  <div class="ai-more-divider"></div>
+                  <button type="button" role="menuitem" onclick="toggleTheme(); AiChatLab.closeMoreMenu();" class="ai-more-item">
+                    <span>切换深色 / 浅色主题</span>
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- 主体：左侧历史会话 + 右侧对话流 -->
-          <div class="flex-1 min-h-0 flex gap-4 relative">
+          <div class="ai-chat-main flex-1 min-h-0 flex gap-4 relative">
+            <!-- 移动端历史抽屉遮罩 -->
+            <div id="ai-history-backdrop" onclick="AiChatLab.closeHistoryDrawer()" class="ai-history-backdrop" aria-hidden="true"></div>
+
             <!-- 历史会话侧栏 -->
-            <aside id="ai-history-panel" class="hidden md:flex flex-col w-60 shrink-0 rounded-3xl bg-white/85 dark:bg-slate-900/75 backdrop-blur-xl border border-slate-200/75 dark:border-slate-800/80 shadow-bento dark:shadow-bento-dark p-3 overflow-hidden max-md:absolute max-md:inset-y-0 max-md:left-0 max-md:z-30 max-md:w-64 max-md:shadow-2xl">
-              <div class="flex items-center justify-between px-2 pb-2 mb-2 border-b border-slate-100 dark:border-slate-800">
-                <span class="text-xs font-bold text-slate-700 dark:text-slate-200">历史会话</span>
-                <span id="ai-session-count" class="text-[10px] font-mono text-slate-400">0</span>
+            <aside id="ai-history-panel" class="hidden md:flex flex-col w-60 shrink-0 rounded-3xl bg-white/85 dark:bg-slate-900/75 backdrop-blur-xl border border-slate-200/75 dark:border-slate-800/80 shadow-bento dark:shadow-bento-dark p-3 overflow-hidden">
+              <div class="flex items-center justify-between gap-2 px-2 pb-2 mb-2 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-xs font-bold text-slate-700 dark:text-slate-200">历史会话</span>
+                  <span id="ai-session-count" class="text-[10px] font-mono text-slate-400">0</span>
+                </div>
+                <div class="ai-drawer-mobile-btns items-center gap-1">
+                  <button type="button" onclick="AiChatLab.newSession()" class="btn-press px-2.5 py-1 rounded-lg text-[11px] font-semibold text-white bg-gradient-to-r from-indigo-500 to-sky-500">+ 新建</button>
+                  <button type="button" onclick="AiChatLab.closeHistoryDrawer()" aria-label="关闭历史会话" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                  </button>
+                </div>
               </div>
               <div id="ai-session-list" class="flex-1 overflow-y-auto space-y-1 pr-0.5"></div>
             </aside>
 
             <!-- 对话区卡片 -->
-            <div class="flex-1 min-w-0 flex flex-col rounded-3xl bg-white/85 dark:bg-slate-900/75 backdrop-blur-xl border border-slate-200/75 dark:border-slate-800/80 shadow-bento dark:shadow-bento-dark overflow-hidden">
+            <div class="ai-chat-card flex-1 min-w-0 flex flex-col rounded-3xl bg-white/85 dark:bg-slate-900/75 backdrop-blur-xl border border-slate-200/75 dark:border-slate-800/80 shadow-bento dark:shadow-bento-dark overflow-hidden">
               <!-- 消息滚动区 -->
               <div id="ai-messages-container" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4"></div>
 
@@ -1552,7 +1603,7 @@
                     停止生成
                   </button>
                 </div>
-                <div class="mt-1.5 flex items-center justify-between text-[10px] text-slate-400 px-1">
+                <div class="ai-input-meta-hint mt-1.5 flex items-center justify-between text-[10px] text-slate-400 px-1">
                   <span>支持传图 / 粘贴截图 · 编辑重发 · Key 仅存本地</span>
                   <span id="ai-key-status-hint" class="font-mono"></span>
                 </div>

@@ -1,7 +1,9 @@
 # 我的个人交互实验室 (Interactive Lab)
 
 一个纯前端、零构建的个人交互式可视化实验室（当前版本 `v2.8`），涵盖数学与算法直觉、创意工具、嵌入式硬件工具箱以及 BYOK 模式的 AI 灵感对话，共 4 大展区、17 个独立交互模块。
-[https://npurcx13.github.io/interactive-lab/](https://npurcx13.github.io/interactive-lab/)
+
+快速体验：[https://npurcx13.github.io/interactive-lab/](https://npurcx13.github.io/interactive-lab/)
+
 项目采用常规 `<script defer>` 与全局命名空间 `window.InteractiveLab` 组织代码，不依赖 Node.js、Vite 或 Webpack，既支持本地双击 `index.html` 直接运行，也可直接部署至 GitHub Pages、Cloudflare Pages 或 Netlify 等静态托管平台。
 
 ## 功能展区
